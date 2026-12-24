@@ -12,9 +12,9 @@ const SHELL = [
   './js/ui/app.js', './js/ui/sheet.js', './js/ui/places.js', './js/ui/pager.js', './js/ui/format.js', './js/ui/icons.js',
   './js/ui/says.js', './js/ui/sky.js', './js/ui/current.js', './js/ui/hourly.js', './js/ui/daily.js', './js/ui/detail.js',
   './js/ui/history.js', './js/ui/radar.js', './js/ui/airview.js',
-  './js/lemon/lemon.js', './js/lemon/core.js', './js/lemon/weather.js', './js/lemon/intro.js',
+  './js/lemon/lemon.js', './js/lemon/weather.js', './js/lemon/intro.js',
   './js/eggs/doors.js', './js/eggs/shared.js',
-  './vendor/three-0.187.0.min.js', './vendor/leaflet-1.9.4/leaflet.js', './vendor/leaflet-1.9.4/leaflet.css',
+  './vendor/leaflet-1.9.4/leaflet.js', './vendor/leaflet-1.9.4/leaflet.css',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'
 ];
 

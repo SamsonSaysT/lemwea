@@ -1,4 +1,4 @@
-/* Flat lemon glyphs (also the no-WebGL fallback for the 3D lemon). */
+/* Flat lemon glyphs and small UI icons. */
 import { esc } from '../util.js';
 
 export const logoSlice = (size = 26) => `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">

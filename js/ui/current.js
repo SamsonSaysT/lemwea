@@ -1,13 +1,12 @@
 /* Current tab: the lemon, the number, the vibe, the receipts. */
-import { $, esc } from '../util.js';
+import { esc } from '../util.js';
 import { state } from '../state.js';
 import { consensusCurrent, consensusDaily, todayHiLo } from '../wx/blend.js';
 import { codeLabel, iconFor } from '../wx/codes.js';
 import { T, W, windUnit, degDelta } from './format.js';
 import { lemonsSays } from './says.js';
-import { renderSkyStrip } from './sky.js';
-import { lemonWeather } from '../lemon/weather.js';
-import * as lemon from '../lemon/lemon.js';
+import { renderSkyStrip, solarPosition } from './sky.js';
+import { lemonArt, wireLemon } from '../lemon/lemon.js';
 
 function nowDetail(){
   const h = Math.floor(Date.now() / 3600000);
@@ -26,13 +25,15 @@ export function renderCurrent(el){
   const outCount = Math.max(0, (cur.totalCount || cur.count) - cur.count);
   const spread = degDelta(cur.spreadC || 0).toFixed(1);
   const uv = det.uv;
+  /* from the sun itself, so it's right to the minute and still right when the hourly detail didn't load */
+  const night = solarPosition(state.loc.lat, state.loc.lon).altitude < -.83;
 
   el.innerHTML = `<div class="current">
     <div class="hero">
       ${renderSkyStrip()}
-      <div class="herolemon" data-lemon><div class="lemongrab" tabindex="0" role="button" aria-label="Squeeze the lemon"></div></div>
+      ${lemonArt({ code: cur.code, night: night, tempC: cur.tempC, windKmh: cur.windKmh })}
       <div class="bigtemp" aria-label="${T(cur.tempC)} degrees">${T(cur.tempC)}<span class="deg">°</span><span class="unit">${state.unit}</span></div>
-      <div class="cond">${iconFor(cur.code, 26, det.isDay === 0)}<span>${esc(codeLabel(cur.code))}</span></div>
+      <div class="cond">${iconFor(cur.code, 26, night)}<span>${esc(codeLabel(cur.code))}</span></div>
       ${hl.hi != null || hl.lo != null ? `<div class="hilo"><span>H ${T(hl.hi)}°</span><span>L ${T(hl.lo)}°</span></div>` : ''}
     </div>
     <div class="side">
@@ -51,10 +52,5 @@ export function renderCurrent(el){
     </div>
   </div>`;
 
-  const weather = lemonWeather({
-    lat: state.loc.lat, lon: state.loc.lon, code: cur.code, tempC: cur.tempC, windKmh: cur.windKmh,
-    cloud: det.cloud ?? null, alerts: state.alerts
-  });
-  lemon.attach($('.herolemon', el), { mode: 'hero', weather });
-  lemon.setWeather(weather);
+  wireLemon(el);
 }

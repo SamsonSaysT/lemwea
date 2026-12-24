@@ -97,18 +97,81 @@ nav.tabs.swiping .tabbar,.detailtabs.swiping .tabbar{transition:none}
 .alertwhen{font-size:12px;color:var(--muted);white-space:nowrap}
 .alertline,.alertmore{padding:0 12px 10px 36px;font-size:13px;color:var(--muted);line-height:1.45}
 
-/* ============ lemon slots ============ */
-.herolemon{position:relative;height:clamp(176px,27vh,236px);width:100%;max-width:620px;margin:0 auto}
-.herolemon canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .6s ease}
-.herolemon.live canvas{opacity:1}
-.lemonflat{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .45s ease}
-.lemonflat svg{width:clamp(84px,24vw,112px);height:auto;filter:drop-shadow(0 14px 18px rgba(35,36,27,.14));animation:bob 3.2s ease-in-out infinite}
-.herolemon.pending .lemonflat{opacity:0;animation:fadein .4s ease .8s forwards}
-.herolemon.live .lemonflat{opacity:0;animation:none}
-@keyframes bob{50%{transform:translateY(-5px) rotate(-3deg)}}
-.lemongrab{position:absolute;left:50%;top:52%;width:min(64%,250px);height:78%;transform:translate(-50%,-50%);border-radius:50%;z-index:2;cursor:grab;touch-action:pan-y}
-.lemongrab:active{cursor:grabbing}
-.herolemon.flat .lemongrab{display:none}
+/* ============ the lemon ============ */
+.herolemon{position:relative;height:clamp(196px,29vh,248px);width:100%;max-width:620px;margin:0 auto}
+.lemonart{display:block;height:100%;width:auto;max-width:100%;margin:0 auto;overflow:visible}
+.lemongrab{position:absolute;left:50%;top:60%;width:180px;height:58%;transform:translate(-50%,-50%);border-radius:50%;z-index:2}
+.lemongrab:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.lw-peel{fill:var(--zest);stroke:var(--ink);stroke-width:8;stroke-linejoin:round}
+.lw-shine{fill:none;stroke:#FFFDF4;stroke-width:13;stroke-linecap:round}
+.lw-leaf path{fill:var(--leaf);stroke:var(--ink);stroke-width:7;stroke-linejoin:round}
+.lw-juice circle{fill:var(--zest);stroke:var(--ink);stroke-width:2;opacity:0}
+.lw-lemon,.lw-squish{transform-box:view-box;transform-origin:180px 216px}
+
+/* ============ lemon weather (js/lemon/weather.js) ============ */
+:where(.lemonart [class^="lw-"]){animation-iteration-count:infinite;animation-timing-function:linear}
+.offscreen .lemonart *{animation-play-state:paused!important}
+.lw-cloud{fill:var(--cloud);stroke:var(--ink);stroke-linejoin:round}
+.dark .lw-cloud{fill:var(--cool)}
+:root[data-theme="dark"] .lw-cloud{fill:#3A3A2E}
+:root[data-theme="dark"] .dark .lw-cloud{fill:#4B5661}
+.lw-drift{animation-name:lw-drift;animation-timing-function:ease-in-out}
+@keyframes lw-drift{0%,100%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+/* sun: a ripple runs round the rays */
+.lw-ray{fill:var(--zest);stroke:var(--ink);stroke-width:2.6;animation-name:lw-ray;animation-timing-function:ease-in-out}
+@keyframes lw-ray{0%,100%{transform:none}50%{transform:translateY(-6px)}}
+/* night */
+.lw-moon path{fill:var(--zest);stroke:var(--ink);stroke-linejoin:round}
+.lw-star{fill:var(--zest);stroke:var(--ink);stroke-width:1.7;stroke-linejoin:round;animation-name:lw-star;animation-timing-function:ease-in-out}
+@keyframes lw-star{0%,100%{transform:scale(1)}50%{transform:scale(.45)}}
+.lw-asleep .lw-lemon{animation:lw-breathe 4.6s ease-in-out infinite}
+@keyframes lw-breathe{50%{transform:scale(1.015,1.03)}}
+/* rain */
+.lw-drop,.lw-splash{fill:none;stroke:var(--cool);stroke-linecap:round}
+.lw-splash{stroke-width:2.2;animation-name:lw-splash}
+.lw-fall{animation-name:lw-fall}
+@keyframes lw-fall{0%{transform:translate(var(--dx),var(--dy));opacity:1}80%{transform:none;opacity:1}81%,100%{transform:none;opacity:0}}
+@keyframes lw-splash{0%,79%{transform:scale(.2);opacity:0}81%{opacity:1}94%{opacity:1}100%{transform:scale(1);opacity:0}}
+.lw-bead{fill:var(--cool);stroke:var(--ink);stroke-width:2;animation-name:lw-bead}
+@keyframes lw-bead{0%{transform:scale(0)}28%{transform:scale(1)}44%{transform:translateY(2px);opacity:1}88%{transform:translateY(var(--roll));opacity:1}100%{transform:translateY(calc(var(--roll) + 4px)) scale(.4);opacity:0}}
+.lw-ice{fill:#E4EEF3;stroke:var(--ink);stroke-width:5.5;stroke-linejoin:round}
+:root[data-theme="dark"] .lw-ice{fill:#8FA5B5}
+/* snow */
+.lw-flake{fill:none;stroke:var(--cool);stroke-width:2;stroke-linecap:round}
+.lw-snowfall{animation-name:lw-snowfall}
+@keyframes lw-snowfall{0%{transform:translate(var(--dx),var(--dy));opacity:1}90%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+.lw-sway{animation-name:lw-sway;animation-timing-function:ease-in-out}
+@keyframes lw-sway{0%,100%{transform:translateX(-7px) rotate(-25deg)}50%{transform:translateX(7px) rotate(35deg)}}
+.lw-cap{fill:#fff;stroke:var(--ink);stroke-width:8;stroke-linejoin:round}
+:root[data-theme="dark"] .lw-cap{fill:#C9D3D8}
+/* fog: the gap is the page's own colour, so the lemon looks sliced by it */
+.lw-foggap{fill:none;stroke:var(--pith);stroke-width:14}
+.lw-fogline{fill:none;stroke:var(--cool);stroke-width:4.5;stroke-linecap:round}
+.lw-slide{animation-name:lw-slide;animation-timing-function:ease-in-out}
+.lw-slide.rev{animation-direction:reverse}
+@keyframes lw-slide{0%,100%{transform:translateX(-22px)}50%{transform:translateX(22px)}}
+/* storm: one 6.4s loop shared by the two bolts, the sparks and the jolt */
+.lw-bolt{fill:var(--zest);stroke:var(--ink);stroke-linejoin:round;opacity:0;animation-duration:6.4s;animation-name:lw-side}
+.lw-bolt.hit{animation-name:lw-hit}
+@keyframes lw-hit{0%,12%{opacity:0}12.5%,15%{opacity:1}15.5%,17%{opacity:.15}17.5%,22%{opacity:1}26%,100%{opacity:0}}
+@keyframes lw-side{0%,60%{opacity:0}60.5%,63%{opacity:1}63.5%,65%{opacity:.15}65.5%,70%{opacity:1}74%,100%{opacity:0}}
+.lw-sparks{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.lw-sparks path{opacity:0;animation:lw-sparks 6.4s linear infinite}
+@keyframes lw-sparks{0%,12.4%{transform:scale(.4);opacity:0}13%{opacity:1}20%{opacity:1}24%,100%{transform:scale(1.25);opacity:0}}
+.lw-storm .lw-lemon{animation:lw-jolt 6.4s linear infinite}
+@keyframes lw-jolt{0%,12.4%,24%,100%{transform:none}13%{transform:translate(-3px,3px) scale(1.05,.93)}14.5%{transform:translate(4px,0) rotate(2.4deg)}16%{transform:translate(-4px,0) rotate(-2deg)}17.5%{transform:translate(3px,0) rotate(1.4deg)}19.5%{transform:translate(-2px,0) rotate(-.8deg)}21.5%{transform:translate(1px,0)}}
+.lw-storm .lw-peel{animation:lw-zap 6.4s linear infinite}
+@keyframes lw-zap{0%,12.4%,26%,100%{fill:var(--zest)}12.8%,18%{fill:#FFF3B0}}
+/* wind */
+.lw-gust{fill:none;stroke:var(--cool);stroke-width:3;stroke-linecap:round;stroke-dasharray:34 100;animation:lw-gust 3.3s cubic-bezier(.4,0,.5,1) infinite}
+@keyframes lw-gust{0%{stroke-dashoffset:35;opacity:0}12%{opacity:1}78%{opacity:1}100%{stroke-dashoffset:-100;opacity:0}}
+.lw-windy .lw-squish{animation:lw-lean 2.6s ease-in-out infinite}
+@keyframes lw-lean{0%,100%{transform:rotate(1deg)}50%{transform:rotate(4.5deg)}}
+.lw-windy .lw-leaf{animation:lw-flap .5s ease-in-out infinite alternate}
+@keyframes lw-flap{from{transform:rotate(4deg)}to{transform:rotate(26deg)}}
+/* waiting for the forecast: it rocks */
+.loadinglemon .lw-lemon{animation:lw-rock 1.5s ease-in-out infinite}
+@keyframes lw-rock{0%,100%{transform:translateX(-9px) rotate(-9deg)}50%{transform:translateX(9px) rotate(9deg)}}
 
 /* ============ current ============ */
 .current{padding:4px 0 8px}
@@ -116,7 +179,7 @@ nav.tabs.swiping .tabbar,.detailtabs.swiping .tabbar{transition:none}
 .skystrip{display:flex;justify-content:center;gap:2px;padding-top:10px}
 .skybit{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 9px;border-radius:999px;font-size:13px;color:var(--muted);transition:background-color .2s,color .2s}
 .skybit:hover{background:var(--hairline);color:var(--ink)}
-.bigtemp{font-family:var(--display);font-weight:600;font-size:clamp(5rem,25vw,7.75rem);line-height:.86;letter-spacing:-.035em;font-variation-settings:"opsz" 60;margin-top:-4px}
+.bigtemp{font-family:var(--display);font-weight:600;font-size:clamp(5rem,25vw,7.75rem);line-height:.86;letter-spacing:-.035em;font-variation-settings:"opsz" 60;margin-top:10px}
 .bigtemp .deg{font-family:var(--body);font-size:.4em;font-weight:400;vertical-align:top;position:relative;top:.06em;letter-spacing:0;margin-left:.04em}
 .bigtemp .unit{font-family:var(--body);font-size:max(12px,.16em);font-weight:600;letter-spacing:.04em;color:var(--rind-text);vertical-align:top;position:relative;top:.3em;margin-left:-.1em}
 .cond{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-size:18px;font-weight:600}
@@ -143,7 +206,7 @@ nav.tabs.swiping .tabbar,.detailtabs.swiping .tabbar{transition:none}
 
 /* ============ location screen ============ */
 .locscreen{text-align:center;padding:4px 0 56px;max-width:520px;margin:0 auto}
-.herolemon.small{height:clamp(170px,26vh,220px)}
+.herolemon.small{height:clamp(180px,26vh,226px)}
 .locscreen h1{font-family:var(--display);font-weight:640;font-size:clamp(30px,8vw,40px);line-height:1.08;letter-spacing:-.01em;text-wrap:balance;margin-top:4px}
 .lede{color:var(--muted);max-width:30rem;margin:10px auto 22px;text-wrap:pretty}
 .locerror{min-height:1px;max-width:28rem;margin:10px auto 0;color:#A0442A;font-weight:600;font-size:14px}
@@ -471,9 +534,7 @@ nav.tabs.swiping .tabbar,.detailtabs.swiping .tabbar{transition:none}
 #intro .door.l{left:0}#intro .door.r{right:0}
 #intro.open .door.l{transform:translateX(-101%)}
 #intro.open .door.r{transform:translateX(101%)}
-#intro .introcanvas{position:absolute;inset:0}
-#intro .introcanvas canvas{display:block;width:100%;height:100%}
-#intro .cutline{position:absolute;left:50%;top:50%;width:2px;height:40vmin;margin-left:-1px;border-radius:2px;background:var(--ink);transform:translateY(-50%) scaleY(0);transform-origin:50% 0;opacity:0}
+#intro .cutline{position:absolute;left:50%;top:50%;width:2px;height:min(60vmin,330px);margin-left:-1px;border-radius:2px;background:var(--ink);transform:translateY(-50%) scaleY(0);transform-origin:50% 0;opacity:0}
 #intro.cut .cutline{opacity:1;animation:knife .26s cubic-bezier(.7,0,.84,0) forwards}
 #intro.open .cutline{opacity:0;transition:opacity .12s}
 @keyframes knife{from{transform:translateY(-50%) scaleY(0)}to{transform:translateY(-50%) scaleY(1)}}
@@ -481,12 +542,9 @@ nav.tabs.swiping .tabbar,.detailtabs.swiping .tabbar{transition:none}
 #intro .introhint{position:absolute;left:0;right:0;bottom:calc(6vh + env(safe-area-inset-bottom));text-align:center;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);opacity:0;animation:fadein .5s ease .9s forwards}
 @keyframes fadein{to{opacity:1}}
 #intro.open .introhint{animation:none;opacity:0;transition:opacity .2s}
-html.intro3d .herolemon.pending .lemonflat{animation:none;opacity:0}
-#intro .stage{position:absolute;left:50%;top:50%;display:none;transform:translate(-50%,-50%);filter:drop-shadow(0 18px 30px rgba(35,36,27,.12))}
-#intro.isflat .stage{display:flex;animation:pop .55s cubic-bezier(.16,1,.3,1) both}
-#intro.isflat .cutline{height:min(60vmin,330px)}
+#intro .stage{position:absolute;left:50%;top:50%;display:flex;animation:pop .55s cubic-bezier(.16,1,.3,1) both;transform:translate(-50%,-50%);filter:drop-shadow(0 18px 30px rgba(35,36,27,.12))}
 @keyframes pop{0%{transform:translate(-50%,-50%) scale(.55) rotate(-8deg);opacity:0}70%{transform:translate(-50%,-50%) scale(1.04) rotate(1deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
-#intro .half{width:min(32vmin,190px);height:auto;display:block}
+#intro .half{width:min(32vmin,190px);height:auto;display:block;overflow:visible}
 #intro .halfwrap{transition:transform .85s cubic-bezier(.76,0,.19,1)}
 #intro .face{opacity:0;transition:opacity .25s}
 #intro.open .face{opacity:1}
@@ -596,4 +654,7 @@ html.intro3d .herolemon.pending .lemonflat{animation:none;opacity:0}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   #intro{display:none}
+  /* the lemon's weather freezes mid-scene instead: a still drawing of the rain, not an empty sky */
+  .lemonart *{animation-play-state:paused!important;animation-duration:4s!important;animation-iteration-count:infinite!important}
+  .lw-bolt.side{animation:none!important;opacity:1}
 }

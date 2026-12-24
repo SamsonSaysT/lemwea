@@ -13,7 +13,7 @@ import { renderDaily } from './daily.js';
 import { renderAir } from './airview.js';
 import { radarMarkup, initRadar, destroyRadar, radarSetActive } from './radar.js';
 import { closeDetail } from './detail.js';
-import * as lemon from '../lemon/lemon.js';
+import { lemonArt, wireLemon } from '../lemon/lemon.js';
 
 let pager = null;
 const app = () => $('#app');
@@ -72,7 +72,7 @@ export function renderLocationScreen(){
   cancelWeatherLoad(); destroyRadar(); pager?.destroy(); pager = null;
   state.loc = null; syncHeader();
   app().innerHTML = `<div class="locscreen">
-    <div class="herolemon small" data-lemon><div class="lemongrab" tabindex="0" role="button" aria-label="Squeeze the lemon"></div></div>
+    ${lemonArt(null, 'small')}
     <h1>Where are you, Lemons?</h1>
     <p class="lede">Pick a spot and I’ll blend every free forecast model I can reach into one juicy consensus.</p>
     <button class="btn" id="geobtn">${ico.locate}<span>Use my location</span></button>
@@ -81,7 +81,7 @@ export function renderLocationScreen(){
     <ul class="results" id="cityresults"></ul>
     <div id="savedwrap">${savedBlock()}</div>
   </div>`;
-  lemon.attach($('.locscreen .herolemon'), { mode: 'hero' });
+  wireLemon($('.locscreen'));
   $('#geobtn').addEventListener('click', () => geolocate($('#geobtn'), $('#locerror'), setLocation));
   wireSearch($('#citysearch'), $('#cityresults'), setLocation);
   const sw = $('#savedwrap');
@@ -91,10 +91,10 @@ const savedBlock = () => state.savedPlaces.length ? `<h3 class="kicker">Saved sp
 
 function renderLoading(){
   app().innerHTML = `<div class="msg loading">
-    <div class="herolemon loadinglemon" data-lemon></div>
+    ${lemonArt(null, 'loadinglemon')}
     <h2>Squeezing the sources…</h2>
     <p>ECMWF · GFS · ICON · UKMO · Météo-France · GEM · NWS · air + pollen</p></div>`;
-  lemon.attach($('.loadinglemon'), { mode: 'loading' });
+  wireLemon($('.loading'));
 }
 
 /* ---------- forecast ---------- */
@@ -133,7 +133,7 @@ export function renderApp(){
   const panels = TABS.map(t => $('#view-' + t));
   pager = createPager({
     stage: $('#viewstage'), track: $('.viewtrack'), panels, keys: TABS, initial: Math.max(0, TABS.indexOf(state.tab)),
-    ignore: 'input,select,textarea,a,.hrange,.segmented,.playbtn,.maplock,.maptool,.scrub,.airtimeline,.hgraph,.lemongrab,.radarmapframe:not(.maplocked)',
+    ignore: 'input,select,textarea,a,.hrange,.segmented,.playbtn,.maplock,.maptool,.scrub,.airtimeline,.hgraph,.radarmapframe:not(.maplocked)',
     indicator: (pos, dragging) => { bar.style.transform = `translateX(${pos * 100}%)`; nav.classList.toggle('swiping', dragging); },
     onNeighbor: key => { if(key === 'radar') initRadar(); },
     onChange: (key, i) => {
