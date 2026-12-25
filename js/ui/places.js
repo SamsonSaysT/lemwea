@@ -1,51 +1,20 @@
-/* Finding a place: search (Open-Meteo/GeoNames + OpenStreetMap), device location, saved spots, sharing. */
+/* Finding a place: device location, saved spots, sharing. Search lives in searchbox.js + geosearch.js. */
 import { esc, store, fetchJSON, flash } from '../util.js';
 import { state } from '../state.js';
 import { ico } from './icons.js';
 
-/* ---------- search ---------- */
-function normalizePlace(r, source){
-  if(source === 'nominatim'){
-    const a = r.address || {};
-    const name = a.city || a.town || a.village || a.hamlet || a.suburb || a.county || r.name || (r.display_name || '').split(',')[0];
-    return { lat: +r.lat, lon: +r.lon, name, admin: [a.state, a.country_code ? a.country_code.toUpperCase() : ''].filter(Boolean).join(', '), source: 'OpenStreetMap' };
-  }
-  return { lat: r.latitude, lon: r.longitude, name: r.name, admin: [r.admin1, r.admin2, r.country_code].filter(Boolean).join(', '), source: 'GeoNames' };
-}
-function dedupe(list){
-  const seen = new Set(), out = [];
-  for(const p of list){
-    if(!p || !isFinite(p.lat) || !isFinite(p.lon) || !p.name) continue;
-    const k = `${p.name.toLowerCase()}|${(p.admin || '').toLowerCase()}|${p.lat.toFixed(2)}|${p.lon.toFixed(2)}`;
-    if(!seen.has(k)){ seen.add(k); out.push(p); }
-  }
-  return out.slice(0, 30);
-}
-export function wireSearch(input, ul, onPick){
-  let deb = 0, seq = 0, places = [];
-  const run = async q => {
-    const mine = ++seq;
-    if(q.length < 2){ ul.innerHTML = ''; return; }
-    ul.innerHTML = `<li class="muted">Searching the map…</li>`;
-    const enc = encodeURIComponent(q);
-    const jobs = [
-      fetchJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${enc}&count=60&language=en&format=json`).then(d => (d.results || []).map(r => normalizePlace(r, 'om'))),
-      fetchJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${enc}&count=60&language=en&format=json&countryCode=US`).then(d => (d.results || []).map(r => normalizePlace(r, 'om')))
-    ];
-    if(q.length >= 3) jobs.push(fetchJSON(`https://nominatim.openstreetmap.org/search?q=${enc}&format=jsonv2&addressdetails=1&limit=20&countrycodes=us&accept-language=en`, {}, 10000).then(d => (d || []).map(r => normalizePlace(r, 'nominatim'))));
-    const settled = await Promise.allSettled(jobs);
-    if(mine !== seq || !ul.isConnected) return;
-    places = dedupe(settled.flatMap(x => x.status === 'fulfilled' ? x.value : []));
-    ul.innerHTML = places.length
-      ? places.map((r, i) => `<li><button type="button" data-i="${i}"><span class="pname">${esc(r.name)}</span><span class="padmin">${esc(r.admin)}</span></button></li>`).join('')
-      : `<li class="muted">No luck — try town + state, or a ZIP code.</li>`;
-  };
-  input.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(() => run(input.value.trim()), 450); });
-  input.addEventListener('keydown', e => { if(e.key === 'Enter'){ clearTimeout(deb); run(input.value.trim()); } });
-  ul.addEventListener('click', e => {
-    const b = e.target.closest('button[data-i]'); if(!b) return;
-    const r = places[+b.dataset.i]; if(r) onPick({ lat: r.lat, lon: r.lon, name: r.name, admin: r.admin });
-  });
+/* What a point is called. Nominatim first: it resolves incorporated suburbs (St. Clair Shores,
+   Grosse Pointe) where metro-anchored geocoders just say “Detroit”. zoom=12 targets the town. */
+export async function reverseName(lat, lon){
+  try{
+    const n = await fetchJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=12&addressdetails=1&accept-language=en`);
+    const a = n.address || {};
+    const name = a.city || a.town || a.village || a.hamlet || a.municipality || a.suburb || a.neighbourhood || a.county || n.name;
+    if(name) return { name, admin: a.state || a.country || '' };
+  }catch(e){}
+  const g = await fetchJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+  const name = g.locality || g.localityInfo?.administrative?.slice(-1)[0]?.name || g.city;
+  return name ? { name, admin: g.principalSubdivision || g.countryName || '' } : null;
 }
 
 /* ---------- device location ---------- */
@@ -67,20 +36,7 @@ export async function geolocate(btn, errEl, onPick){
     if(mine !== geoSeq) return;
     const { latitude: lat, longitude: lon } = pos.coords;
     let name = 'My location', admin = '';
-    /* Nominatim first — it resolves incorporated suburbs (St. Clair Shores, Grosse Pointe)
-       where metro-anchored geocoders just say “Detroit”. zoom=12 targets the town. */
-    try{
-      const n = await fetchJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=12&addressdetails=1&accept-language=en`);
-      const a = n.address || {};
-      name = a.city || a.town || a.village || a.hamlet || a.municipality || a.suburb || a.neighbourhood || a.county || n.name || name;
-      admin = a.state || a.country || '';
-    }catch(e){
-      try{
-        const g = await fetchJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
-        name = g.locality || g.localityInfo?.administrative?.slice(-1)[0]?.name || g.city || name;
-        admin = g.principalSubdivision || g.countryName || '';
-      }catch(_e){}
-    }
+    try{ const n = await reverseName(lat, lon); if(n) ({ name, admin } = n); }catch(e){}
     if(mine !== geoSeq) return;
     setLabel('Use my location');
     onPick({ lat, lon, name, admin });

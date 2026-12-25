@@ -6,7 +6,9 @@ import { resetBlendMemo } from '../wx/blend.js';
 import { createPager } from './pager.js';
 import { openSheet, closeSheet } from './sheet.js';
 import { ico, lemonFruit } from './icons.js';
-import { wireSearch, geolocate, cancelGeo, savedMarkup, wireSaved, savePlace, isSaved, shareLink } from './places.js';
+import { geolocate, cancelGeo, savedMarkup, wireSaved, savePlace, isSaved, shareLink } from './places.js';
+import { mountSearch } from './searchbox.js';
+import { setNear } from './geosearch.js';
 import { renderCurrent } from './current.js';
 import { renderHourly } from './hourly.js';
 import { renderDaily } from './daily.js';
@@ -14,6 +16,7 @@ import { renderAir } from './airview.js';
 import { radarMarkup, initRadar, destroyRadar, radarSetActive } from './radar.js';
 import { closeDetail } from './detail.js';
 import { lemonArt, wireLemon } from '../lemon/lemon.js';
+import { showSqueeze, hideSqueeze } from '../lemon/squeeze.js';
 
 let pager = null;
 const app = () => $('#app');
@@ -22,13 +25,14 @@ const app = () => $('#app');
 export function initShell(){
   $('#locbtn').addEventListener('click', openLocationSheet);
   $('#menubtn').addEventListener('click', openSettingsSheet);
+  $('#howlong').addEventListener('click', openAbout);
   applyTheme(store.get('lemons.theme', 'auto'));
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if(store.get('lemons.theme', 'auto') === 'auto') applyTheme('auto'); });
 }
 function syncHeader(){
   const b = $('#locbtn');
   b.hidden = !state.loc;
-  if(state.loc) $('#locbtnname').textContent = state.loc.name;
+  if(state.loc){ $('#locbtnname').textContent = state.loc.name; $('#locbtnadmin').textContent = state.loc.admin || ''; }
 }
 
 /* ---------- theme ---------- */
@@ -52,6 +56,7 @@ export function setLocation(loc){
   pager?.destroy(); pager = null;
   Object.assign(state, { loc, historyCache: {}, sources: [], okSources: [], detail: null, outlook: null, dailyGuidance: null, tz: undefined, sun: null, alerts: [], air: null, tab: 'current' });
   resetBlendMemo();
+  setNear({ lat: +loc.lat, lon: +loc.lon, src: 'pick' });      // the next search leans toward here
   syncHeader();
   window.scrollTo({ top: 0 });
   load();
@@ -60,6 +65,7 @@ async function load(){
   renderLoading();
   const r = await loadWeather();
   if(r === 'stale') return;
+  hideSqueeze();
   if(r === 'empty'){
     app().innerHTML = `<div class="msg"><h2>The lemon came up dry.</h2><p>Couldn’t reach any weather source — check the connection and <button class="linkish" id="retry">try again</button>.</p></div>`;
     $('#retry').addEventListener('click', load);
@@ -70,6 +76,7 @@ async function load(){
 
 export function renderLocationScreen(){
   cancelWeatherLoad(); destroyRadar(); pager?.destroy(); pager = null;
+  hideSqueeze(true);
   state.loc = null; syncHeader();
   app().innerHTML = `<div class="locscreen">
     ${lemonArt(null, 'small')}
@@ -77,24 +84,22 @@ export function renderLocationScreen(){
     <p class="lede">Pick a spot and I’ll blend every free forecast model I can reach into one juicy consensus.</p>
     <button class="btn" id="geobtn">${ico.locate}<span>Use my location</span></button>
     <p class="locerror" id="locerror" role="status">${window.isSecureContext ? '' : 'Location needs HTTPS — open the https:// site (or localhost).'}</p>
-    <div class="searchbox">${ico.search}<input id="citysearch" type="search" placeholder="City, town, or ZIP" autocomplete="off" enterkeyhint="search" aria-label="Search for a city, town, or ZIP code"></div>
-    <ul class="results" id="cityresults"></ul>
+    <span class="or">or</span>
+    <div id="citysearch"></div>
+    <p class="lochelp">City, ZIP, address or a place by name.</p>
     <div id="savedwrap">${savedBlock()}</div>
   </div>`;
   wireLemon($('.locscreen'));
   $('#geobtn').addEventListener('click', () => geolocate($('#geobtn'), $('#locerror'), setLocation));
-  wireSearch($('#citysearch'), $('#cityresults'), setLocation);
+  mountSearch($('#citysearch'), { onPick: setLocation, onHere: () => $('#geobtn').click(), takeover: $('.locscreen') });
   const sw = $('#savedwrap');
   wireSaved(sw, setLocation, () => { sw.innerHTML = savedBlock(); });
 }
 const savedBlock = () => state.savedPlaces.length ? `<h3 class="kicker">Saved spots</h3>${savedMarkup()}` : '';
 
 function renderLoading(){
-  app().innerHTML = `<div class="msg loading">
-    ${lemonArt(null, 'loadinglemon')}
-    <h2>Squeezing the sources…</h2>
-    <p>ECMWF · GFS · ICON · UKMO · Météo-France · GEM · NWS · air + pollen</p></div>`;
-  wireLemon($('.loading'));
+  app().innerHTML = '';
+  showSqueeze();
 }
 
 /* ---------- forecast ---------- */
@@ -121,13 +126,12 @@ export function renderApp(){
     <div class="viewstage" id="viewstage"><div class="viewtrack">
       ${TABS.map(t => `<section id="view-${t}" class="panelview" role="tabpanel" aria-labelledby="tab-${t}"></section>`).join('')}
     </div></div>
-    <footer class="foot"><span>Updated ${esc(dateFormatter('upd', 'en-US', { hour: 'numeric', minute: '2-digit' }).format(new Date(state.updated)))} · ${okCount} sources</span><button class="linkish" id="aboutblend">How the blend works</button></footer>`;
+    <footer class="foot"><span>Updated ${esc(dateFormatter('upd', 'en-US', { hour: 'numeric', minute: '2-digit' }).format(new Date(state.updated)))} · ${okCount} sources</span></footer>`;
   renderCurrent($('#view-current'));
   renderHourly($('#view-hourly'));
   renderDaily($('#view-daily'));
   $('#view-radar').innerHTML = radarMarkup();
   renderAir($('#view-air'));
-  $('#aboutblend').addEventListener('click', openAbout);
 
   const nav = $('nav.tabs'), bar = $('.tabbar', nav);
   const panels = TABS.map(t => $('#view-' + t));
@@ -157,8 +161,7 @@ function openLocationSheet(){
   const here = state.loc;
   openSheet({
     title: 'Where to?', className: 'locsheet',
-    body: `<div class="searchbox">${ico.search}<input id="sheetsearch" type="search" placeholder="City, town, or ZIP" autocomplete="off" enterkeyhint="search" aria-label="Search places"></div>
-      <ul class="results" id="sheetresults"></ul>
+    body: `<div id="sheetsearch"></div>
       <div class="sheetrow">
         <button class="btn ghost" id="sheetgeo">${ico.locate}<span>Use my location</span></button>
         ${here && !isSaved(here) ? `<button class="btn ghost" id="sheetsave">${ico.star}<span>Save ${esc(here.name)}</span></button>` : ''}
@@ -166,8 +169,7 @@ function openLocationSheet(){
       <p class="locerror" id="sheeterr" role="status"></p>
       <div id="sheetsaved">${savedBlock()}</div>`,
     onMount: s => {
-      const input = $('#sheetsearch', s.el);
-      wireSearch(input, $('#sheetresults', s.el), setLocation);
+      const { input } = mountSearch($('#sheetsearch', s.el), { onPick: setLocation, inline: true, limit: 6 });
       $('#sheetgeo', s.el).addEventListener('click', () => geolocate($('#sheetgeo', s.el), $('#sheeterr', s.el), setLocation));
       $('#sheetsave', s.el)?.addEventListener('click', e => { savePlace(state.loc); e.currentTarget.remove(); $('#sheetsaved', s.el).innerHTML = savedBlock(); });
       const sv = $('#sheetsaved', s.el);

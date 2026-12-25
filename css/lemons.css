@@ -60,16 +60,26 @@ svg{flex:none}
 
 /* ============ shell ============ */
 .wrap{width:min(100%,1080px);margin:0 auto;padding:0 max(18px,env(safe-area-inset-left)) env(safe-area-inset-bottom) max(18px,env(safe-area-inset-right))}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(12px,env(safe-area-inset-top)) 0 10px}
-.brand{display:flex;align-items:center;gap:9px;min-width:0}
-.wordmark{font-family:var(--display);font-weight:640;font-size:21px;letter-spacing:.01em;line-height:1}
+/* the masthead: slice, wordmark, one ink rule. Printed the same on lemoncoords. */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(22px,env(safe-area-inset-top)) 0 10px;border-bottom:1px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{display:block}
+.wordmark{font-family:var(--display);font-weight:640;font-size:1.3rem;letter-spacing:.01em;line-height:1.5;white-space:nowrap}
 .wordmark .dot,.dot{color:var(--rind)}
-.topright{display:flex;align-items:center;gap:8px;min-width:0}
-.locbtn{display:inline-flex;align-items:center;gap:6px;min-height:38px;max-width:min(52vw,320px);padding:0 12px 0 14px;border-radius:999px;border:1px solid var(--hairline-2);font-weight:600;font-size:14px;transition:background-color .2s,transform .4s var(--spring)}
-.locbtn:hover{background:var(--hairline)}
-.locbtn:active{transform:scale(.97)}
-#locbtnname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.locbtn svg{color:var(--muted)}
+.top .iconbtn{width:33px;height:33px;border-color:var(--ink)}
+@media (max-width:340px){.brand{gap:7px}.wordmark{font-size:1.12rem}}
+/* the dateline under it: where the forecast is for. No box, just the pin and the name. */
+.locline{display:flex;align-items:center;gap:8px;max-width:100%;min-height:44px;margin-top:6px;padding:4px 10px 4px 0;text-align:left;border-radius:10px}
+.locpin{transform-origin:50% 100%;transition:transform .5s var(--spring)}
+#locbtnname{flex:0 1 auto;min-width:0;font-family:var(--display);font-weight:640;font-size:1.32rem;line-height:1.2;letter-spacing:-.005em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.locchev{color:var(--rind-text);margin-left:-2px;transition:transform .4s var(--spring)}
+#locbtnadmin{flex:1 1 0;min-width:0;margin-left:4px;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#locbtnadmin:empty{display:none}
+.locline:hover .locchev{transform:translateY(2px)}
+.locline:hover .locpin{transform:rotate(-8deg)}
+.locline:active .locpin{transform:scale(.9)}
+footer.site{margin-top:44px;padding:20px 0 44px;border-top:1px solid var(--ink);color:var(--muted);font-size:.78rem;line-height:1.7}
+footer.site .linkish{font-size:inherit}
 #app{min-height:60dvh}
 
 /* tabs */
@@ -86,7 +96,7 @@ nav.tabs.swiping .tabbar,.detailtabs.swiping .tabbar{transition:none}
 .viewhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:22px 0 12px}
 .viewhead h2{font-family:var(--display);font-weight:640;font-size:22px;line-height:1.15}
 .viewhead p{color:var(--muted);font-size:13px;margin-top:2px}
-.foot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;padding:18px 0 34px;border-top:1px solid var(--hairline);color:var(--muted);font-size:13px}
+.foot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;padding:18px 0 0;border-top:1px solid var(--hairline);color:var(--muted);font-size:13px}
 
 /* alerts */
 .alertstack{display:grid;gap:8px;margin:6px 0 4px}
@@ -169,9 +179,6 @@ nav.tabs.swiping .tabbar,.detailtabs.swiping .tabbar{transition:none}
 @keyframes lw-lean{0%,100%{transform:rotate(1deg)}50%{transform:rotate(4.5deg)}}
 .lw-windy .lw-leaf{animation:lw-flap .5s ease-in-out infinite alternate}
 @keyframes lw-flap{from{transform:rotate(4deg)}to{transform:rotate(26deg)}}
-/* waiting for the forecast: it rocks */
-.loadinglemon .lw-lemon{animation:lw-rock 1.5s ease-in-out infinite}
-@keyframes lw-rock{0%,100%{transform:translateX(-9px) rotate(-9deg)}50%{transform:translateX(9px) rotate(9deg)}}
 
 /* ============ current ============ */
 .current{padding:4px 0 8px}
@@ -211,15 +218,12 @@ nav.tabs.swiping .tabbar,.detailtabs.swiping .tabbar{transition:none}
 .lede{color:var(--muted);max-width:30rem;margin:10px auto 22px;text-wrap:pretty}
 .locerror{min-height:1px;max-width:28rem;margin:10px auto 0;color:#A0442A;font-weight:600;font-size:14px}
 :root[data-theme="dark"] .locerror{color:#F08F6E}
-.searchbox{position:relative;display:flex;align-items:center;gap:10px;margin:14px auto 0;max-width:420px;padding:0 16px;min-height:48px;border-radius:999px;border:1px solid var(--hairline-2);background:var(--surface)}
-.searchbox svg{color:var(--muted)}
-.searchbox input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:16px;padding:12px 0}
-.searchbox:focus-within{border-color:var(--ink)}
-.results,.savedlist{list-style:none;max-width:420px;margin:6px auto 0;text-align:left}
-.results li,.savedlist li{display:flex;align-items:center;border-bottom:1px solid var(--hairline)}
-.results li.muted{padding:12px 6px;font-size:14px}
-.results button,.savedgo{display:flex;flex-direction:column;align-items:flex-start;flex:1;min-width:0;padding:11px 6px;text-align:left;border-radius:8px}
-.results button:hover,.savedgo:hover{background:var(--hairline)}
+.or{display:block;margin:22px 0 14px;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.14em}
+.lochelp{max-width:46ch;margin:14px auto 0;color:var(--muted);font-size:.82rem;line-height:1.45}
+.savedlist{list-style:none;max-width:440px;margin:6px auto 0;text-align:left}
+.savedlist li{display:flex;align-items:center;border-bottom:1px solid var(--hairline)}
+.savedgo{display:flex;flex-direction:column;align-items:flex-start;flex:1;min-width:0;padding:11px 6px;text-align:left;border-radius:8px}
+.savedgo:hover{background:var(--hairline)}
 .pname{font-weight:600;font-size:15px}
 .padmin{font-size:13px;color:var(--muted)}
 .savedx{width:32px;height:32px;border:0;color:var(--muted)}
@@ -417,7 +421,7 @@ nav.tabs.swiping .tabbar,.detailtabs.swiping .tabbar{transition:none}
 .sheethead h2{font-family:var(--display);font-weight:640;font-size:21px}
 .sheetbody{overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 26px}
 .sheetbody .searchbox{margin:6px 0 0;max-width:none}
-.sheetbody .results,.sheetbody .savedlist{max-width:none}
+.sheetbody .savedlist{max-width:none}
 .sheetbody .kicker{margin:22px 0 2px}
 .sheetbody p{margin-bottom:12px;line-height:1.55}
 .sheetbody .credits{font-size:13px;color:var(--muted)}
@@ -511,6 +515,82 @@ nav.tabs.swiping .tabbar,.detailtabs.swiping .tabbar{transition:none}
 .wxsnow{fill:var(--ink)}
 .wxbolt{fill:var(--zest);stroke:var(--ink);stroke-width:1.3;stroke-linejoin:round}
 :root[data-theme="dark"] .wxcloud{fill:#3A3A2E}
+
+/* ============ search ============
+   One box, used by the front page and the "Where to?" sheet. Same parts as lemoncoords. */
+.searchbox{position:relative;max-width:440px;margin:0 auto;text-align:left}
+.searchline{display:flex;align-items:center;gap:4px}
+.searchfield{position:relative;flex:1;min-width:0;display:flex;align-items:center;height:50px;background:var(--pith);border:1px solid var(--ink);border-radius:15px;overflow:hidden;transition:box-shadow .16s ease}
+.searchfield:focus-within{box-shadow:0 0 0 3px var(--zest)}
+.searchglass{flex:none;margin:0 10px 0 15px;color:var(--muted);display:block}
+.searchfield input{flex:1;min-width:0;height:100%;font-size:1rem;background:transparent;border:0;outline:0;padding:0}
+.searchfield input:focus-visible{outline:none}
+.searchfield input::placeholder{color:var(--muted);opacity:1}
+.searchclear{flex:none;width:44px;height:48px;display:grid;place-items:center;color:var(--muted);transition:color .15s ease}
+.searchclear:hover{color:var(--ink)}
+.searchfield::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:38%;background:var(--zest);opacity:0;transform:translateX(-110%)}
+.searchfield.busy::after{opacity:1;animation:scan 1.1s linear infinite}
+@keyframes scan{to{transform:translateX(280%)}}
+.searchcancel{display:none;flex:none;height:44px;padding:0 4px 0 10px;font-size:.9rem;font-weight:600}
+.searchdrop{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:30;overflow:hidden;background:var(--pith);border:1px solid var(--ink);border-radius:15px;box-shadow:0 20px 48px rgba(35,36,27,.2)}
+:root[data-theme="dark"] .searchdrop{box-shadow:0 22px 54px rgba(0,0,0,.62)}
+.searchdrop .hits{max-height:min(430px,56vh);overflow-y:auto;overscroll-behavior:contain}
+.searchdrop .hits:not(:empty) + .hitnote:not(:empty){border-top:1px solid var(--hairline)}
+.hitfoot{border-top:1px solid var(--hairline);text-align:center}
+.hitfoot button{width:100%;min-height:44px;font-size:.84rem;font-weight:600;color:var(--muted);transition:color .15s ease,background-color .15s ease}
+.hitfoot button:hover{color:var(--ink);background:var(--flesh)}
+.hitfoot button:disabled{opacity:.6;cursor:default}
+.hits{list-style:none;text-align:left}
+.hit{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:58px;padding:9px 14px;text-align:left;transition:background-color .12s ease}
+.hits li + li .hit{border-top:1px solid var(--hairline)}
+.hit:hover,.hit.on{background:var(--flesh)}
+.hiticon{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--flesh) 78%,transparent)}
+.hit:hover .hiticon,.hit.on .hiticon{background:var(--zest);color:#23241B}
+.hitname{display:block;font-size:.96rem;font-weight:500;line-height:1.3;overflow-wrap:anywhere}
+.hitname b{font-weight:600}
+.hitsub{display:block;margin-top:1px;color:var(--muted);font-size:.8rem;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hitfar{color:var(--muted);font-size:.78rem;white-space:nowrap}
+.hits.settling .hit{opacity:.62}
+.hitnote{padding:13px 15px;color:var(--muted);font-size:.84rem;line-height:1.45}
+.hitnote:empty{display:none}
+.hitlabel{display:flex;align-items:center;justify-content:space-between;padding:11px 14px 5px;color:var(--muted);font-size:.68rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.hitlabel button{font-size:.76rem;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);padding:6px 0 6px 12px}
+.hitlabel button:hover{color:var(--ink)}
+/* in the sheet the results sit in the page, under the field */
+.searchbox.inline .searchdrop{position:static;margin-top:8px;border:0;border-radius:0;box-shadow:none}
+.searchbox.inline .searchdrop .hits{max-height:none;overflow:visible}
+.searchbox.inline .hit,.searchbox.inline .hitlabel,.searchbox.inline .hitnote{padding-left:2px;padding-right:2px}
+/* on a phone, search takes over the screen instead of hiding under the keyboard */
+@media (max-width:600px){
+  .locscreen.searching{padding:16px 0 40px}
+  .locscreen.searching > :not(.searchbox){display:none}
+  .locscreen.searching .searchbox{max-width:none}
+  .locscreen.searching .searchcancel{display:block}
+  .locscreen.searching .searchdrop{position:static;margin-top:12px;border:0;border-radius:0;box-shadow:none}
+  .locscreen.searching .searchdrop .hits{max-height:none;overflow:visible}
+  .locscreen.searching .hit,.locscreen.searching .hitlabel,.locscreen.searching .hitnote{padding-left:2px;padding-right:2px}
+  body.searching footer.site{display:none}
+}
+
+/* ============ squeezing: the wait for the forecast ============ */
+.squeeze{position:fixed;inset:0;z-index:calc(var(--z-intro) - 1);display:grid;place-items:center;align-content:center;padding:0 24px;background:var(--pith);animation:sqin .18s ease both;transition:opacity .22s ease}
+.squeeze.out{opacity:0;pointer-events:none}
+@keyframes sqin{from{opacity:0}to{opacity:1}}
+.squeeze .stage{position:relative;display:flex;align-items:center;filter:drop-shadow(0 18px 30px rgba(35,36,27,.12))}
+:root[data-theme="dark"] .squeeze .stage{filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+.squeeze .half{width:min(32vmin,190px);height:auto;display:block;overflow:visible}
+.squeeze .half.r{margin-left:-1px}
+.squeeze .halfwrap.l{animation:pressL 1.25s cubic-bezier(.45,0,.35,1) infinite}
+.squeeze .halfwrap.r{animation:pressR 1.25s cubic-bezier(.45,0,.35,1) infinite}
+@keyframes pressL{0%,100%{transform:translateX(-16px) rotate(-2deg)}45%{transform:translateX(2px) rotate(0)}60%{transform:translateX(0) rotate(0)}}
+@keyframes pressR{0%,100%{transform:translateX(16px) rotate(2deg)}45%{transform:translateX(-2px) rotate(0)}60%{transform:translateX(0) rotate(0)}}
+.drip{position:absolute;left:50%;bottom:16%;width:7px;height:9px;margin-left:-3.5px;background:var(--zest);border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;opacity:0;pointer-events:none}
+.drip.d1{animation:drip 1.25s ease-in .42s infinite}
+.drip.d2{animation:drip 1.25s ease-in .6s infinite;margin-left:3px}
+@keyframes drip{0%{opacity:0;transform:translateY(0) scale(.7)}12%{opacity:1;transform:translateY(6px) scale(1)}70%{opacity:1;transform:translateY(56px) scale(.95)}100%{opacity:0;transform:translateY(76px) scale(.6)}}
+.squeezetext{text-align:center;margin-top:36px}
+.sqtitle{font-family:var(--display);font-weight:640;font-size:clamp(1.5rem,6vw,2rem)}
+.sqacc{max-width:22rem;margin:6px auto 0;color:var(--muted);font-size:.82rem;letter-spacing:.02em;text-wrap:balance}
 
 /* ============ desktop ============ */
 @media (min-width:960px){
