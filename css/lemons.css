@@ -68,16 +68,13 @@ svg{flex:none}
 .wordmark .dot,.dot{color:var(--rind)}
 .top .iconbtn{width:33px;height:33px;border-color:var(--ink)}
 @media (max-width:340px){.brand{gap:7px}.wordmark{font-size:1.12rem}}
-/* the dateline under it: where the forecast is for. No box, just the pin and the name. */
-.locline{display:flex;align-items:center;gap:8px;max-width:100%;min-height:44px;margin-top:6px;padding:4px 10px 4px 0;text-align:left;border-radius:10px}
-.locpin{transform-origin:50% 100%;transition:transform .5s var(--spring)}
-#locbtnname{flex:0 1 auto;min-width:0;font-family:var(--display);font-weight:640;font-size:1.32rem;line-height:1.2;letter-spacing:-.005em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the dateline under it: where the forecast is for. No box, no icon, just the name. */
+.locline{display:flex;align-items:center;gap:7px;max-width:100%;min-height:38px;margin-top:2px;padding:2px 10px 2px 0;text-align:left;border-radius:10px}
+#locbtnname{flex:0 1 auto;min-width:0;font-family:var(--display);font-weight:640;font-size:1.1rem;line-height:1.2;letter-spacing:-.005em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .locchev{color:var(--rind-text);margin-left:-2px;transition:transform .4s var(--spring)}
-#locbtnadmin{flex:1 1 0;min-width:0;margin-left:4px;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#locbtnadmin{flex:1 1 0;min-width:0;margin-left:3px;color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #locbtnadmin:empty{display:none}
 .locline:hover .locchev{transform:translateY(2px)}
-.locline:hover .locpin{transform:rotate(-8deg)}
-.locline:active .locpin{transform:scale(.9)}
 footer.site{margin-top:44px;padding:20px 0 44px;border-top:1px solid var(--ink);color:var(--muted);font-size:.78rem;line-height:1.7}
 footer.site .linkish{font-size:inherit}
 #app{min-height:60dvh}
@@ -197,6 +194,7 @@ nav.tabs.swiping .tabbar,.detailtabs.swiping .tabbar{transition:none}
 .stat{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 4px;text-align:center;min-width:0}
 .stat+.stat{border-left:1px solid var(--hairline)}
 .stat .k{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.stat .k i{font-style:normal}
 .stat .v{font-family:var(--display);font-weight:560;font-size:22px;line-height:1.1}
 .stat .v small{font-family:var(--body);font-size:12px;font-weight:500;color:var(--muted);margin-left:2px}
 .opinions{text-align:center;padding:26px 0 6px}
@@ -209,7 +207,37 @@ nav.tabs.swiping .tabbar,.detailtabs.swiping .tabbar{transition:none}
 .chip.outlier{opacity:.6;border-style:dashed}
 .chip.outlier b{text-decoration:line-through;text-decoration-color:var(--rind)}
 .chip.err{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--rind);background:none}
-@media (max-width:380px){.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--hairline)}}
+@media (max-width:380px){.stats:not(.nowstats){grid-template-columns:repeat(2,1fr)}.stats:not(.nowstats) .stat:nth-child(3){border-left:0}.stats:not(.nowstats) .stat:nth-child(n+3){border-top:1px solid var(--hairline)}}
+/* On a phone the whole answer fits one screen: lemon, number, the words, then feels-like and rain.
+   Sizes follow the screen's height (svh = with the browser's bars showing), so short phones shrink
+   the lemon instead of pushing the row off the bottom. */
+@media (max-width:959px){
+  .top{padding:max(14px,env(safe-area-inset-top)) 0 8px}
+  nav.tabs{margin-top:0}
+  nav.tabs button{padding:9px 2px 8px}
+  .current{padding-top:0}
+  .skystrip{padding-top:4px}
+  .skybit{min-height:28px}
+  .current .herolemon{height:clamp(108px,calc(45vh - 142px),236px);height:clamp(108px,calc(45svh - 142px),236px)}
+  .bigtemp{margin-top:2px;font-size:clamp(3.5rem,11.5vh,7rem);font-size:clamp(3.5rem,11.5svh,7rem)}
+  .nowline{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 14px;margin-top:6px}
+  .nowline .cond,.nowline .hilo{margin-top:0}
+  .cond{font-size:17px}
+  .says{margin-top:12px;font-size:15px;line-height:1.45}
+  .says .kicker{margin-bottom:4px}
+  .nowstats{margin-top:14px}
+  .nowstats .stat{padding:10px 2px}
+  .nowstats .stat .k{font-size:10px;letter-spacing:.07em}
+  .nowstats .stat .v{font-size:21px}
+}
+@media (max-width:959px) and (max-height:600px){
+  .skystrip{padding-top:0}
+  .bigtemp{margin-top:0}
+  .says{margin-top:8px}
+  .nowstats{margin-top:10px}
+  .nowstats .stat{padding:8px 2px}
+}
+@media (max-width:380px){.nowstats .k i{display:none}}
 
 /* ============ location screen ============ */
 .locscreen{text-align:center;padding:4px 0 56px;max-width:520px;margin:0 auto}

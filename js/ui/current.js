@@ -24,7 +24,8 @@ export function renderCurrent(el){
   }).join('');
   const outCount = Math.max(0, (cur.totalCount || cur.count) - cur.count);
   const spread = degDelta(cur.spreadC || 0).toFixed(1);
-  const uv = det.uv;
+  /* the row under the words: rain is always in it; by day UV takes humidity's seat */
+  const uvNow = det.uv != null && det.isDay;
   /* from the sun itself, so it's right to the minute and still right when the hourly detail didn't load */
   const night = solarPosition(state.loc.lat, state.loc.lon).altitude < -.83;
 
@@ -33,16 +34,19 @@ export function renderCurrent(el){
       ${renderSkyStrip()}
       ${lemonArt({ code: cur.code, night: night, tempC: cur.tempC, windKmh: cur.windKmh })}
       <div class="bigtemp" aria-label="${T(cur.tempC)} degrees">${T(cur.tempC)}<span class="deg">°</span><span class="unit">${state.unit}</span></div>
-      <div class="cond">${iconFor(cur.code, 26, night)}<span>${esc(codeLabel(cur.code))}</span></div>
-      ${hl.hi != null || hl.lo != null ? `<div class="hilo"><span>H ${T(hl.hi)}°</span><span>L ${T(hl.lo)}°</span></div>` : ''}
+      <div class="nowline">
+        <div class="cond">${iconFor(cur.code, 26, night)}<span>${esc(codeLabel(cur.code))}</span></div>
+        ${hl.hi != null || hl.lo != null ? `<div class="hilo"><span>H ${T(hl.hi)}°</span><span>L ${T(hl.lo)}°</span></div>` : ''}
+      </div>
     </div>
     <div class="side">
       <p class="says"><span class="kicker">Lemons says</span>${esc(lemonsSays(cur))}</p>
-      <div class="stats">
+      <div class="stats nowstats">
         <div class="stat"><span class="k">Feels like</span><span class="v">${T(cur.feelsC ?? cur.tempC)}°</span></div>
-        <div class="stat"><span class="k">Humidity</span><span class="v">${cur.humidity != null ? Math.round(cur.humidity) : '—'}<small>%</small></span></div>
+        ${uvNow ? `<div class="stat"><span class="k">UV<i> index</i></span><span class="v">${Math.round(det.uv)}</span></div>`
+          : `<div class="stat"><span class="k">Humidity</span><span class="v">${cur.humidity != null ? Math.round(cur.humidity) : '—'}<small>%</small></span></div>`}
         <div class="stat"><span class="k">Wind</span><span class="v">${W(cur.windKmh)}<small>${windUnit()}</small></span></div>
-        <div class="stat"><span class="k">${uv != null && det.isDay ? 'UV index' : 'Rain chance'}</span><span class="v">${uv != null && det.isDay ? Math.round(uv) : (cur.precip != null ? Math.round(cur.precip) : '—')}<small>${uv != null && det.isDay ? '' : '%'}</small></span></div>
+        <div class="stat"><span class="k">Rain<i> chance</i></span><span class="v">${cur.precip != null ? Math.round(cur.precip) : '—'}<small>%</small></span></div>
       </div>
       <section class="opinions">
         <h3 class="kicker">Second opinions</h3>
