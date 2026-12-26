@@ -2,6 +2,7 @@
 import { avg, median, robustSelect, robustAvg, weightedMedian, weightedMeanParts, rangeOf, boundedMapSet } from '../util.js';
 import { state, okSources, localDateHour, dateKeyAt, DAILY_DAYS } from '../state.js';
 import { pickWeatherCode } from './codes.js';
+import { NBM_ID } from './sources.js';
 
 const memo = { current: null, hourly: new Map(), daily: new Map(), dailyCodes: new Map() };
 export function resetBlendMemo(){ memo.current = null; memo.hourly.clear(); memo.daily.clear(); memo.dailyCodes.clear(); }
@@ -58,8 +59,9 @@ function representativeDailyCode(date, fallbackRows = []){
 }
 
 function deterministicWeight(id, lead){
-  const early = { ecmwf_ifs_hres:1.45, gfs_seamless:1.25, ukmo_seamless:1.18, icon_seamless:1.05, gem_seamless:1.0, meteofrance_seamless:.95, jma_seamless:.9, metno:1.0, brightsky:1.0, nws:1 };
-  const medium = { ecmwf_ifs_hres:1.55, gfs_seamless:1.3, ukmo_seamless:1.18, icon_seamless:1.0, gem_seamless:1.0, meteofrance_seamless:.85, jma_seamless:.82, metno:.9, brightsky:.9, nws:1 };
+  /* the two AI models have big grid squares, so they count for less up close and more once the big picture is what matters */
+  const early = { ecmwf_ifs:1.45, gfs_seamless:1.25, ukmo_seamless:1.18, icon_seamless:1.05, gem_seamless:1.0, meteofrance_seamless:.95, jma_seamless:.9, ecmwf_aifs025_single:.95, ncep_aigfs025:.9, metno:1.0, brightsky:1.0, nws:1 };
+  const medium = { ecmwf_ifs:1.55, gfs_seamless:1.3, ukmo_seamless:1.18, icon_seamless:1.0, gem_seamless:1.0, meteofrance_seamless:.85, jma_seamless:.82, ecmwf_aifs025_single:1.25, ncep_aigfs025:1.05, metno:.9, brightsky:.9, nws:1 };
   return (lead <= 4 ? early : medium)[id] ?? 1;
 }
 function dailyConfidence(lead, spreadC, ensSpreadC, ensCount){
@@ -88,7 +90,8 @@ export function consensusDaily(days = DAILY_DAYS){
       return { date, hiC: detail.hiC, loC: detail.loC, precip: detail.precip, code: detail.code, count: 1, totalCount: 1, omittedCount: 0,
         fallback: true, confidence: 'low', spreadC: null, leadDay: lead, blendMode: 'best-match fallback' };
     }
-    const modelPairs = pairs.filter(x => x.source.id !== 'nws');
+    /* NWS and the NBM are the anchors below, not two more models in the pack */
+    const modelPairs = pairs.filter(x => x.source.id !== 'nws' && x.source.id !== NBM_ID);
     const band = lead <= 4 ? 3.3 : 4.0;
     const hiSel = robustSelect(modelPairs.filter(x => x.row.hiC != null), x => x.row.hiC, band);
     const loSel = robustSelect(modelPairs.filter(x => x.row.loC != null), x => x.row.loC, band);
@@ -97,7 +100,7 @@ export function consensusDaily(days = DAILY_DAYS){
     if(keptPairs.length < Math.max(2, Math.ceil(modelPairs.length * .6))) keptPairs = robustSelect(modelPairs, x => avg([x.row.hiC, x.row.loC]), band).kept;
 
     const nwsPair = pairs.find(x => x.source.id === 'nws') || null;
-    const nbm = state.dailyGuidance?.nbm?.daily?.get(date) || null;
+    const nbm = state.dailyGuidance?.nbm?.daily?.get(date) || pairs.find(x => x.source.id === NBM_ID)?.row || null;
     const anchors = [];
     if(nwsPair) anchors.push({ id: 'nws', row: nwsPair.row, weight: 1.15 });
     if(nbm) anchors.push({ id: 'nbm', row: nbm, weight: 1.45 });
@@ -125,7 +128,7 @@ export function consensusDaily(days = DAILY_DAYS){
     if(hiC != null && loC != null && loC > hiC){ const m = (hiC + loC) / 2; hiC = m; loC = m; }
     return {
       date, hiC, loC, precip, code: representativeDailyCode(date, rowsForWeather) ?? detail?.code ?? null,
-      count: used.size, totalCount: pairs.length + ensembles.length + (nbm ? 1 : 0), omittedCount: badIds.size, fallback: false,
+      count: used.size, totalCount: pairs.filter(x => x.source.id !== NBM_ID).length + ensembles.length + (nbm ? 1 : 0), omittedCount: badIds.size, fallback: false,
       confidence: dailyConfidence(lead, spreadC, ensSpreadC, ensembles.length), spreadC, ensembleSpreadC: ensSpreadC,
       ensembleCount: ensembles.length, leadDay: lead, anchorCount: anchors.length,
       blendMode: lead <= 4 ? 'local weighted blend' : 'ensemble-weighted blend'

@@ -6,6 +6,7 @@
 import { store } from '../util.js';
 import { state } from '../state.js';
 import { reverseName } from './places.js';
+import { backOpen, backClosed } from './back.js';
 import { sleep, haversine, getBiasCC, setBiasCC, learnNear, hasNear, nearGuess, parseCoords, queryWords, plainWords,
   rankHits, makeHit, quickSearch, fromNominatim, fromOverpass, hitToPlace } from './geosearch.js';
 
@@ -306,7 +307,8 @@ export function mountSearch(host, { onPick, onHere = null, takeover = null, inli
   const q = s => host.querySelector(s);
   const input = q('input'), field = q('.searchfield'), drop = q('.searchdrop'), clear = q('.searchclear');
   const taken = () => !!takeover && takeover.classList.contains('searching');
-  const leave = () => { takeover?.classList.remove('searching'); document.body.classList.remove('searching'); };
+  const leave = () => { takeover?.classList.remove('searching'); document.body.classList.remove('searching'); backClosed(backOut); };
+  const backOut = () => { box.reset(); input.blur(); leave(); };      // the phone's back button = cancel
 
   const box = makeSearch({
     input, list: q('.hits'), note: q('.hitnote'), deep: q('.hitfoot button'), foot: q('.hitfoot'), label: q('.hitlabel'), limit,
@@ -316,7 +318,7 @@ export function mountSearch(host, { onPick, onHere = null, takeover = null, inli
     typed(text){ clear.hidden = !text; },
     focus(){
       if(!takeover || !matchMedia('(max-width:600px)').matches) return;
-      takeover.classList.add('searching'); document.body.classList.add('searching');
+      takeover.classList.add('searching'); document.body.classList.add('searching'); backOpen(backOut);
       requestAnimationFrame(() => window.scrollTo(0, 0));
     },
     idle(){

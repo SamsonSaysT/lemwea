@@ -7,6 +7,7 @@ import { T, W, windUnit, degDelta } from './format.js';
 import { lemonsSays } from './says.js';
 import { renderSkyStrip, solarPosition } from './sky.js';
 import { lemonArt, wireLemon } from '../lemon/lemon.js';
+import { wireSourceChips } from './sourcesheet.js';
 
 function nowDetail(){
   const h = Math.floor(Date.now() / 3600000);
@@ -17,10 +18,11 @@ export function renderCurrent(el){
   const cur = consensusCurrent(), today = consensusDaily()[0], hl = todayHiLo(today), det = nowDetail();
   const omitted = new Set(cur.omittedIds || []);
   const chips = state.sources.map(s => {
-    if(s.ok === false) return `<span class="chip err" title="Didn’t answer this time">${esc(s.name)}</span>`;
+    /* each one opens its own forecast (sourcesheet.js) */
+    if(s.ok === false) return `<button type="button" class="chip err" data-src="${esc(s.id)}" title="Didn’t answer this time">${esc(s.name)}</button>`;
     if(!s.current || s.current.tempC == null) return '';
     const out = omitted.has(s.id);
-    return `<span class="chip${out ? ' outlier' : ''}"${out ? ' title="Ignored as an outlier for this squeeze"' : ''}>${esc(s.name)} <b>${T(s.current.tempC)}°</b>${out ? '<em>outlier</em>' : ''}</span>`;
+    return `<button type="button" class="chip${out ? ' outlier' : ''}" data-src="${esc(s.id)}"${out ? ' title="Ignored as an outlier for this squeeze"' : ''}>${esc(s.name)} <b>${T(s.current.tempC)}°</b>${out ? '<em>outlier</em>' : ''}</button>`;
   }).join('');
   const outCount = Math.max(0, (cur.totalCount || cur.count) - cur.count);
   const spread = degDelta(cur.spreadC || 0).toFixed(1);
@@ -54,11 +56,13 @@ export function renderCurrent(el){
     <section class="opinions">
         <h3 class="kicker">Second opinions</h3>
         <p class="agree">${cur.count}${cur.totalCount && cur.totalCount !== cur.count ? ` of ${cur.totalCount}` : ''} sources squeezed${outCount ? ` · <b>${outCount} wild ${outCount === 1 ? 'outlier' : 'outliers'} ignored</b>` : ` · they agree within <b>${spread}°</b>`}</p>
+        <p class="chiphint">Tap one for its own forecast.</p>
         <div class="chips">${chips}</div>
     </section>
   </div>`;
 
   wireLemon(el);
+  wireSourceChips(el);
   markFold();
 }
 

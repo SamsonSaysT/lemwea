@@ -9,6 +9,7 @@ import { moonPhaseAt, skyTime } from './sky.js';
 import { createPager } from './pager.js';
 import { ico } from './icons.js';
 import { renderHistory } from './history.js';
+import { backOpen, backClosed } from './back.js';
 
 let pager = null;
 const row = (label, value) => value == null || value === '—' || value === '' ? '' : `<div class="detailrow"><span>${esc(label)}</span><b>${value}</b></div>`;
@@ -23,6 +24,7 @@ function shell(title, subtitle, body){
   document.documentElement.classList.add('sheetopen');
   $('#detailClose').addEventListener('click', closeDetail);
   document.addEventListener('keydown', onEsc);
+  backOpen(closeDetail);
   $('#detailClose').focus({ preventScroll: true });
   return el;
 }
@@ -33,6 +35,7 @@ export function closeDetail(){
   if(el){ el._cleanup?.forEach(f => { try{ f(); }catch(_e){} }); el.remove(); }
   document.documentElement.classList.remove('sheetopen');
   document.removeEventListener('keydown', onEsc);
+  backClosed(closeDetail);
 }
 
 export function openHourlyDetail(epochH){

@@ -205,7 +205,7 @@ function openSettingsSheet(){
 function openAbout(){
   openSheet({
     title: 'How the blend works', className: 'aboutsheet',
-    body: `<p>Every source with an opinion for the spot gets squeezed: ECMWF, NOAA GFS, DWD ICON, UK Met Office, Météo-France, Environment Canada GEM and JMA via Open-Meteo, plus NWS/weather.gov in the US, MET Norway, and Bright Sky in Germany.</p>
+    body: `<p>Every source with an opinion for the spot gets squeezed: ECMWF, NOAA GFS, DWD ICON, UK Met Office, Météo-France, Environment Canada GEM and JMA via Open-Meteo, the two new AI models from ECMWF and NOAA, plus NOAA’s own blend and NWS/weather.gov in the US, MET Norway, and Bright Sky in Germany. Tap any of them under Second opinions to see its forecast on its own.</p>
       <p>A rogue model gets dropped automatically before averaging. Daily highs and lows lean on local guidance (NWS + NOAA’s blend in the US) for the first few days, then on ensemble means as the forecast gets farther out.</p>
       <p>The daily list stops at 10 days on purpose. Past that, day-by-day numbers are mostly noise, so <b>Further out</b> only shows the broad pattern from ECMWF’s 46-day ensemble — warmer, cooler, wetter, drier than usual.</p>
       <p class="credits">Air quality: EPA AirNow ground monitors, CAMS via Open-Meteo. Radar: Iowa Environmental Mesonet (NEXRAD), RainViewer. Maps © OpenStreetMap contributors, USGS, Esri. Made with 🍋 for Lemons.</p>`

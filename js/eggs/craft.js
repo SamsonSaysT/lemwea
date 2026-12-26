@@ -3,6 +3,7 @@ import { state } from '../state.js';
 import { moonPhase, moonShadowPath, solarTimes } from '../ui/sky.js';
 import { lemonSpinner } from '../ui/icons.js';
 import { closeSky } from './shared.js';
+import { backOpen, backClosed } from '../ui/back.js';
 
 /* =====================================================================
    SECRET DOOR #4: LEMONCRAFT. (click the Lemonset time)
@@ -21,6 +22,7 @@ export function openLemoncraft(){
   if(LC.open) return;
   closeSky();
   LC.open = true;
+  backOpen(closeLemoncraft);
   const touch = 'ontouchstart' in window;
   const el = document.createElement('div');
   el.id = 'lcmodal';
@@ -369,6 +371,7 @@ function lcStart(el, touch, T){
 export function closeLemoncraft(){
   if(!LC.open) return;
   LC.open = false;
+  backClosed(closeLemoncraft);
   cancelAnimationFrame(LC.raf);
   clearTimeout(LC.saveT);
   if(LC.blocks.size || store.get('lemons.craft')) {

@@ -1,6 +1,7 @@
 /* Bottom sheet (phone) / floating panel (desktop). Spring in, drag the grip down to dismiss. */
 import { ico } from './icons.js';
 import { esc } from '../util.js';
+import { backOpen, backClosed } from './back.js';
 
 let open = null;
 export function closeSheet(){ open?.close(); }
@@ -26,6 +27,7 @@ export function openSheet({ title, body, className = '', onMount, onClose }){
     document.removeEventListener('keydown', onKey);
     document.documentElement.classList.remove('sheetopen');
     if(open === api) open = null;
+    backClosed(viaBack);
     onClose?.();
     if(instant){ wrap.remove(); return; }
     wrap.classList.remove('in'); wrap.classList.add('out');
@@ -33,6 +35,7 @@ export function openSheet({ title, body, className = '', onMount, onClose }){
     setTimeout(() => wrap.remove(), 280);
     prevFocus?.focus?.({ preventScroll: true });
   };
+  const viaBack = () => close();
   const onKey = e => { if(e.key === 'Escape') close(); };
   document.addEventListener('keydown', onKey);
   wrap.querySelector('.sheetback').addEventListener('click', () => close());
@@ -48,6 +51,7 @@ export function openSheet({ title, body, className = '', onMount, onClose }){
 
   const api = { el: wrap, body: wrap.querySelector('.sheetbody'), close };
   open = api;
+  backOpen(viaBack);
   onMount?.(api);
   return api;
 }

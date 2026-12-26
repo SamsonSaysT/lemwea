@@ -17,10 +17,17 @@ const coords = (lat, lon) => `latitude=${(+lat).toFixed(4)}&longitude=${(+lon).t
 const omDate = (t, tz) => dateKeyAt(new Date((t + 43200) * 1000), tz);   // local midnight + 12h → that day
 const nowH = () => Math.floor(Date.now() / 3600000);
 
-/* ---- 1. Open-Meteo multi-model (7 independent models, one call) ---- */
+/* ---- 1. Open-Meteo multi-model (every model below, one call) ----
+   `key` is Open-Meteo's own name for the model and doubles as the source id. `where` keeps a
+   regional model out of the request when the spot is outside its map. */
+export const probablyConus = (lat, lon) => lat >= 20 && lat <= 55 && lon >= -130 && lon <= -60;
+export const NBM_ID = 'ncep_nbm_conus';
 export const OM_MODELS = [
-  { key: 'ecmwf_ifs_hres', name: 'ECMWF IFS 9km' },
+  { key: 'ecmwf_ifs', name: 'ECMWF IFS 9km' },
+  { key: 'ecmwf_aifs025_single', name: 'ECMWF AIFS (AI)' },
   { key: 'gfs_seamless', name: 'NOAA GFS' },
+  { key: 'ncep_aigfs025', name: 'NOAA AIGFS (AI)' },
+  { key: NBM_ID, name: 'NOAA NBM', where: probablyConus },
   { key: 'icon_seamless', name: 'DWD ICON' },
   { key: 'ukmo_seamless', name: 'UK Met Office' },
   { key: 'meteofrance_seamless', name: 'Météo-France' },
@@ -50,16 +57,20 @@ function omSource(d, id, name, pick){
   return { id, name, ok: true, current, hourly, daily };
 }
 
+const omUrl = (lat, lon, models) => `${OM}?${coords(lat, lon)}&hourly=${H_FIELDS}&daily=${D_FIELDS}${models ? `&models=${models}` : ''}&timezone=auto&timeformat=unixtime&forecast_days=${DAILY_FETCH_DAYS}&wind_speed_unit=kmh`;
 export async function fetchOpenMeteo(lat, lon){
-  const models = OM_MODELS.map(m => m.key).join(',');
-  let d;
+  const wanted = OM_MODELS.filter(m => !m.where || m.where(lat, lon));
   try{
-    d = await fetchJSON(`${OM}?${coords(lat, lon)}&hourly=${H_FIELDS}&daily=${D_FIELDS}&models=${models}&timezone=auto&timeformat=unixtime&forecast_days=${DAILY_FETCH_DAYS}&wind_speed_unit=kmh`);
-  }catch(e){
-    /* if the multi-model request is rejected, one best_match call keeps Open-Meteo in the blend */
-    return fetchOpenMeteoSingle(lat, lon);
-  }
-  return { tz: d.timezone, list: OM_MODELS.map(m => omSource(d, m.key, m.name, (o, k) => o[`${k}_${m.key}`] || o[k] || [])) };
+    const d = await fetchJSON(omUrl(lat, lon, wanted.map(m => m.key).join(',')));
+    return { tz: d.timezone, list: wanted.map(m => omSource(d, m.key, m.name, (o, k) => o[`${k}_${m.key}`] || o[k] || [])) };
+  }catch(e){}
+  /* One model name the API doesn't know rejects the whole request (a renamed ECMWF key once
+     quietly turned seven models into one). So ask for each on its own and keep whoever answers. */
+  const each = await Promise.all(wanted.map(m => fetchJSON(omUrl(lat, lon, m.key))
+    .then(d => ({ tz: d.timezone, src: omSource(d, m.key, m.name, (o, k) => o[k] || o[`${k}_${m.key}`] || []) }), () => ({ tz: null, src: { id: m.key, name: m.name, ok: false } }))));
+  if(each.some(x => x.src.ok)) return { tz: each.find(x => x.tz)?.tz || null, list: each.map(x => x.src) };
+  /* nothing at all: one best_match call keeps Open-Meteo in the blend */
+  return fetchOpenMeteoSingle(lat, lon);
 }
 async function fetchOpenMeteoSingle(lat, lon){
   try{
@@ -99,11 +110,10 @@ export async function fetchForecastDetails(lat, lon){
 }
 
 /* ---- daily accuracy guidance: NBM (US) + three ensemble means ---- */
-export const probablyConus = (lat, lon) => lat >= 20 && lat <= 55 && lon >= -130 && lon <= -60;
 async function fetchNBMDaily(lat, lon){
   if(!probablyConus(lat, lon)) return null;
   try{
-    const d = await fetchJSON(`${OM}?${coords(lat, lon)}&daily=${D_FIELDS}&models=ncep_nbm_conus&timezone=auto&timeformat=unixtime&forecast_days=11`);
+    const d = await fetchJSON(`${OM}?${coords(lat, lon)}&daily=${D_FIELDS}&models=${NBM_ID}&timezone=auto&timeformat=unixtime&forecast_days=11`);
     const dd = d.daily || {}, daily = new Map();
     (dd.time || []).forEach((t, i) => daily.set(omDate(t, d.timezone), {
       hiC: dd.temperature_2m_max?.[i] ?? null, loC: dd.temperature_2m_min?.[i] ?? null,

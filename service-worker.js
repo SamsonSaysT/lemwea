@@ -8,8 +8,8 @@ const CACHE = 'lemons-shell';
 const SHELL = [
   './', './index.html', './css/lemons.css', './manifest.webmanifest',
   './js/main.js', './js/util.js', './js/state.js',
-  './js/wx/codes.js', './js/wx/sources.js', './js/wx/blend.js', './js/wx/air.js', './js/wx/load.js',
-  './js/ui/app.js', './js/ui/sheet.js', './js/ui/places.js', './js/ui/searchbox.js', './js/ui/geosearch.js', './js/ui/pager.js', './js/ui/format.js', './js/ui/icons.js',
+  './js/wx/codes.js', './js/wx/sources.js', './js/wx/sourceinfo.js', './js/wx/blend.js', './js/wx/air.js', './js/wx/load.js',
+  './js/ui/app.js', './js/ui/sheet.js', './js/ui/back.js', './js/ui/places.js', './js/ui/searchbox.js', './js/ui/geosearch.js', './js/ui/sourcesheet.js', './js/ui/pager.js', './js/ui/format.js', './js/ui/icons.js',
   './js/ui/says.js', './js/ui/sky.js', './js/ui/current.js', './js/ui/hourly.js', './js/ui/daily.js', './js/ui/detail.js',
   './js/ui/history.js', './js/ui/radar.js', './js/ui/airview.js',
   './js/lemon/lemon.js', './js/lemon/weather.js', './js/lemon/intro.js', './js/lemon/squeeze.js',

@@ -1,11 +1,14 @@
-/* Shared bits for the secret doors: one Escape handler, closing the sky modal, tiny synth beeps. */
+/* Shared bits for the secret doors: one Escape handler (the phone's back button closes a door
+   the same way), closing the sky modal, tiny synth beeps. */
+import { backOpen, backClosed } from '../ui/back.js';
 const escStack = [];
 document.addEventListener('keydown', e => {
   if(e.key !== 'Escape' || !escStack.length) return;
   escStack[escStack.length - 1]();
 });
-export const onEsc = fn => { offEsc(fn); escStack.push(fn); };
-export const offEsc = fn => { const i = escStack.indexOf(fn); if(i >= 0) escStack.splice(i, 1); };
+const drop = fn => { const i = escStack.indexOf(fn); if(i >= 0) escStack.splice(i, 1); return i >= 0; };
+export const onEsc = fn => { drop(fn); escStack.push(fn); backOpen(fn); };
+export const offEsc = fn => { if(drop(fn)) backClosed(fn); };
 
 let skyCloser = null;
 export const setSkyCloser = fn => { skyCloser = fn; };
