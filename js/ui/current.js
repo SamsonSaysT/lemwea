@@ -30,6 +30,7 @@ export function renderCurrent(el){
   const night = solarPosition(state.loc.lat, state.loc.lon).altitude < -.83;
 
   el.innerHTML = `<div class="current">
+    <div class="fold">
     <div class="hero">
       ${renderSkyStrip()}
       ${lemonArt({ code: cur.code, night: night, tempC: cur.tempC, windKmh: cur.windKmh })}
@@ -48,13 +49,25 @@ export function renderCurrent(el){
         <div class="stat"><span class="k">Wind</span><span class="v">${W(cur.windKmh)}<small>${windUnit()}</small></span></div>
         <div class="stat"><span class="k">Rain<i> chance</i></span><span class="v">${cur.precip != null ? Math.round(cur.precip) : '—'}<small>%</small></span></div>
       </div>
-      <section class="opinions">
+    </div>
+    </div>
+    <section class="opinions">
         <h3 class="kicker">Second opinions</h3>
         <p class="agree">${cur.count}${cur.totalCount && cur.totalCount !== cur.count ? ` of ${cur.totalCount}` : ''} sources squeezed${outCount ? ` · <b>${outCount} wild ${outCount === 1 ? 'outlier' : 'outliers'} ignored</b>` : ` · they agree within <b>${spread}°</b>`}</p>
         <div class="chips">${chips}</div>
-      </section>
-    </div>
+    </section>
   </div>`;
 
   wireLemon(el);
+  markFold();
 }
+
+/* On a phone the first screen ends right under the stats row, with Second opinions starting
+   below the fold (css: ".fold"). The CSS needs to know how much page sits above the forecast
+   (header, city, any alerts, the tabs), so that gets measured here. */
+function markFold(){
+  const fold = document.querySelector('.fold');
+  if(fold) document.documentElement.style.setProperty('--topoff', `${Math.round(fold.getBoundingClientRect().top + window.scrollY)}px`);
+}
+addEventListener('resize', markFold);
+document.fonts?.ready.then(markFold);

@@ -208,35 +208,46 @@ nav.tabs.swiping .tabbar,.detailtabs.swiping .tabbar{transition:none}
 .chip.outlier b{text-decoration:line-through;text-decoration-color:var(--rind)}
 .chip.err{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--rind);background:none}
 @media (max-width:380px){.stats:not(.nowstats){grid-template-columns:repeat(2,1fr)}.stats:not(.nowstats) .stat:nth-child(3){border-left:0}.stats:not(.nowstats) .stat:nth-child(n+3){border-top:1px solid var(--hairline)}}
-/* On a phone the whole answer fits one screen: lemon, number, the words, then feels-like and rain.
-   Sizes follow the screen's height (svh = with the browser's bars showing), so short phones shrink
-   the lemon instead of pushing the row off the bottom. */
+/* On a phone the first screen is exactly the answer: the lemon, the number, the words, and the
+   feels-like row sitting at the bottom edge, with Second opinions starting just under the fold.
+   .fold is as tall as the screen that's left below the tabs (svh = the screen with the browser's
+   bars showing, so it never changes while scrolling; --topoff is measured in current.js).
+   The lemon gets every spare pixel first, up to the widest its drawing can go; on a short
+   screen the number shrinks before the lemon does. Its size comes from the screen alone, never
+   from how long the words are, so it's the same on every load. */
 @media (max-width:959px){
   .top{padding:max(14px,env(safe-area-inset-top)) 0 8px}
   nav.tabs{margin-top:0}
   nav.tabs button{padding:9px 2px 8px}
-  .current{padding-top:0}
+  .current{padding:0 0 8px}
+  .fold{display:flex;flex-direction:column;text-align:center;min-height:calc(100vh - var(--topoff,135px) - 12px);min-height:calc(100svh - var(--topoff,135px) - env(safe-area-inset-bottom,0px) - 12px)}
+  .fold .hero,.fold .side{display:contents}
   .skystrip{padding-top:4px}
   .skybit{min-height:28px}
-  .current .herolemon{height:clamp(108px,calc(45vh - 142px),236px);height:clamp(108px,calc(45svh - 142px),236px)}
-  .bigtemp{margin-top:2px;font-size:clamp(3.5rem,11.5vh,7rem);font-size:clamp(3.5rem,11.5svh,7rem)}
+  .fold .herolemon{flex:1 1 0;height:auto;min-height:96px;max-height:min(280px,calc((100vw - 36px) * .672));margin-block:auto}
+  .fold .lemonart{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+  .bigtemp{margin-top:2px;font-size:clamp(3.4rem,calc(24vh - 84px),7.75rem);font-size:clamp(3.4rem,calc(24svh - 84px),7.75rem)}
   .nowline{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 14px;margin-top:6px}
   .nowline .cond,.nowline .hilo{margin-top:0}
   .cond{font-size:17px}
-  .says{margin-top:12px;font-size:15px;line-height:1.45}
+  /* room for three lines of words is always held, so a short line doesn't resize anything */
+  .says{display:flex;flex-direction:column;justify-content:center;min-height:calc(29px + 4.35em);margin-block:auto;padding-top:12px;font-size:15px;line-height:1.45}
   .says .kicker{margin-bottom:4px}
   .nowstats{margin-top:14px}
   .nowstats .stat{padding:10px 2px}
   .nowstats .stat .k{font-size:10px;letter-spacing:.07em}
   .nowstats .stat .v{font-size:21px}
+  .opinions{padding-top:26px}
 }
 @media (max-width:959px) and (max-height:600px){
   .skystrip{padding-top:0}
   .bigtemp{margin-top:0}
-  .says{margin-top:8px}
+  .says{padding-top:8px;min-height:calc(25px + 4.35em)}
   .nowstats{margin-top:10px}
   .nowstats .stat{padding:8px 2px}
 }
+@media (max-width:379px){.says{min-height:calc(29px + 5.8em)}}
+@media (max-width:379px) and (max-height:600px){.says{min-height:calc(25px + 5.8em)}}
 @media (max-width:380px){.nowstats .k i{display:none}}
 
 /* ============ location screen ============ */
@@ -625,9 +636,11 @@ nav.tabs.swiping .tabbar,.detailtabs.swiping .tabbar{transition:none}
   .wrap{padding-inline:32px}
   .current{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px 56px;align-items:center;padding-top:18px}
   .herolemon{height:300px}
-  .current .side{text-align:left}
+  .fold{display:contents}
+  .current .hero{grid-column:1;grid-row:1 / span 2}
+  .current .side{grid-column:2;grid-row:1;align-self:end;text-align:left}
   .current .says{text-align:left;margin-left:0}
-  .current .opinions{text-align:left}
+  .current .opinions{grid-column:2;grid-row:2;align-self:start;text-align:left;padding-top:6px}
   .current .chips{justify-content:flex-start}
   .current .stats{grid-template-columns:repeat(2,1fr)}
   .current .stat:nth-child(3){border-left:0}
